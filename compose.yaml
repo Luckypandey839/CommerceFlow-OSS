@@ -1,0 +1,11 @@
+services:
+  commerceflow:
+    build: .
+    ports:
+      - "127.0.0.1:8000:8000"
+    environment:
+      COMMERCEFLOW_ADMIN_TOKEN: "${COMMERCEFLOW_ADMIN_TOKEN:?Set a random admin token first}"
+    volumes:
+      - commerceflow-data:/app/data
+volumes:
+  commerceflow-data:
