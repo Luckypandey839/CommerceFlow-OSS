@@ -8,14 +8,14 @@ Priorities are proposals, not release promises.
 - [x] QR SVG rendering, CSV export and code revocation
 - [x] SQLite persistence and repeat-check events
 - [x] API documentation and automated tests
-- [x] Container definitions and GitHub Actions configuration (execution pending)
+- [x] Container definitions and GitHub Actions validation (Docker build and health check passed)
 
 ## v0.2 — Proposed: deployment hardening
 - [ ] Explicit schema migrations and backup/restore tooling
 - [ ] Per-user authentication, granular roles and audit identities
 - [ ] Rate limiting, request limits and operational alerting
 - [ ] Event retention and privacy controls
-- [ ] Browser end-to-end tests and physical QR scan validation
+- [ ] Expand browser coverage, validate digital QR decoding in CI and test physical print/phone scanning
 
 ## v0.3 — Proposed: integration foundation
 - [ ] Standard catalog/order adapter interfaces

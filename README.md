@@ -1,5 +1,7 @@
 # CommerceFlow OSS
 
+[![CI](https://github.com/Luckypandey839/CommerceFlow-OSS/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/Luckypandey839/CommerceFlow-OSS/actions/workflows/ci.yml) [![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
+
 **An open-source product verification and commerce automation foundation, initiated by Bionik Nutrition.**
 
 CommerceFlow helps independent manufacturers and sellers register product SKUs, issue unique verification codes, generate printable QR labels and track checks. This is an early-stage, self-hosted MVP (v0.1.0), not an established marketplace integration or proven anti-counterfeit service.
@@ -16,7 +18,7 @@ CommerceFlow helps independent manufacturers and sellers register product SKUs, 
 | Code revocation, paginated registry and aggregate metrics | Implemented |
 | Admin-key protected REST API and interactive OpenAPI documentation | Implemented |
 | Automated API, persistence, concurrency and QR rendering tests | Implemented |
-| Dockerfile, Compose configuration and GitHub Actions workflow | Included; container and hosted CI need execution |
+| Dockerfile, Compose configuration and GitHub Actions workflow | Implemented; Docker build and container health check passed in [hosted CI](https://github.com/Luckypandey839/CommerceFlow-OSS/actions/runs/52726874229) |
 | Amazon, Flipkart, Shopify, accounting, inventory and ad integrations | Planned, not implemented |
 | User accounts, role-based access, rate limits, alerting and multi-tenancy | Planned, not implemented |
 | Package registry release and adoption statistics | Not claimed |
@@ -81,6 +83,12 @@ Base path: `/api/v1`. Browse interactive docs at http://localhost:8000/docs and 
 
 See [API examples](docs/API.md) and [architecture](docs/ARCHITECTURE.md).
 
+## Try the reproducible demo
+
+After installing the test extra, run `python examples/demo.py`. It creates a temporary synthetic catalog, issues a code, renders its QR label, verifies it twice, revokes it and verifies once more. It prints the actual API outcomes and removes all temporary data on exit. No credentials or production records are needed.
+
+For a full browser walkthrough, see [Browser verification and screenshots](docs/DEMO.md). The browser job runs in CI; screenshots are available as workflow artifacts after a successful run.
+
 ## Tests
 
 ```bash
@@ -99,9 +107,11 @@ The unit/integration tests use temporary SQLite files and synthetic data only; n
 - [MIT license](LICENSE)
 - [Changelog](CHANGELOG.md)
 
+[Pilot and feedback guide](docs/PILOT.md): try the system with fictional products and report reproducible issues or integration requirements.
+
 No production adoption, download volume, external contributor count or criticality score is asserted. This project is an early-stage public source release and has not been published to a package registry.
 
-## Publish your own repository
+## Fork or publish your own repository
 
 Create an empty public repository on GitHub (without adding a README or license). Review the files and run the tests, then use:
 

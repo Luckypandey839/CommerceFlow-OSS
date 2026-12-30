@@ -14,3 +14,6 @@ data/
 .DS_Store
 commerceflow-issued.csv
 commerceflow-qr-*.svg
+
+# Generated browser demo artifacts
+demo-artifacts/
