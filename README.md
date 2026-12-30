@@ -1,128 +1,118 @@
 # CommerceFlow OSS
 
-**An open-source commerce operations toolkit started by Bionik Nutrition.**
+**An open-source product verification and commerce automation foundation, initiated by Bionik Nutrition.**
 
-CommerceFlow is designed for independent manufacturers and marketplace sellers who need practical tooling without a large engineering team. The first release focuses on unique product codes and verification, with a modular foundation for future inventory, catalogue and marketplace automation.
+CommerceFlow helps independent manufacturers and sellers register product SKUs, issue unique verification codes, generate printable QR labels and track checks. This is an early-stage, self-hosted MVP (v0.1.0), not an established marketplace integration or proven anti-counterfeit service.
 
-**Version:** 0.1.0 · **License:** MIT · **Status:** functional local MVP, not a production service.
+## What's available
 
-## What works today
+| Feature | Status |
+|---|---|
+| Responsive public verification page and admin workspace | Implemented |
+| SKU registry, batch issuance (1–100 codes/request), 128-bit random codes | Implemented |
+| Printable SVG QR labels and issued-code CSV export | Implemented |
+| First, repeat, revoked and unknown code outcomes | Implemented |
+| SQLite persistence, atomic check updates and verification event history | Implemented |
+| Code revocation, paginated registry and aggregate metrics | Implemented |
+| Admin-key protected REST API and interactive OpenAPI documentation | Implemented |
+| Automated API, persistence, concurrency and QR rendering tests | Implemented |
+| Dockerfile, Compose configuration and GitHub Actions workflow | Included; container and hosted CI need execution |
+| Amazon, Flipkart, Shopify, accounting, inventory and ad integrations | Planned, not implemented |
+| User accounts, role-based access, rate limits, alerting and multi-tenancy | Planned, not implemented |
+| Package registry release and adoption statistics | Not claimed |
 
-- Customer-facing, responsive product-code verification page.
-- Merchant console secured by an environment-configured admin token.
-- Generate 1–500 cryptographically random 128-bit product codes per batch.
-- Download a CSV containing the new codes and their internal batch ID.
-- First-check, repeat-check and unknown-code responses.
-- Persistent SQLite storage; only SHA-256 digests of codes are stored.
-- Batch summaries, counts of issued and uniquely checked codes, and total successful checks.
-- Versioned HTTP JSON API, automated tests and CI configuration.
-- Marketplace adapter interfaces for future integrations.
+A registered code does **not** establish the authenticity of a physical item: copied codes can still be checked. A repeat check should prompt investigation, not an automatic counterfeit conclusion.
 
-**Not implemented:** Amazon, Flipkart or Shopify integrations, live inventory sync, listing automation, ads analytics, orders, user accounts, RBAC, QR printing, code revocation and cloud deployment. No real marketplace accounts or customer data are required or included.
+## Start locally
 
-## Quick start
+Requirements: Python 3.11+ and a terminal. From the extracted project directory:
 
-Requires Python 3.11+; no third-party Python or frontend dependencies.
-
-From the repository root, on macOS or Linux:
-
-```sh
-export COMMERCEFLOW_ADMIN_TOKEN="$(python3 -c 'import secrets; print(secrets.token_urlsafe(32))')"
-printf 'Admin token for this session: %s\n' "$COMMERCEFLOW_ADMIN_TOKEN"
-PYTHONPATH=backend python3 -m commerceflow.server
+```bash
+python -m venv .venv
+source .venv/bin/activate
+# Windows PowerShell: .venv\Scripts\Activate.ps1
+python -m pip install -e ".[test]"
+export COMMERCEFLOW_ADMIN_KEY="$(python -c 'import secrets; print(secrets.token_urlsafe(32))')"
+export COMMERCEFLOW_PUBLIC_URL=http://localhost:8000
+python -m uvicorn commerceflow.main:app --host 127.0.0.1 --port 8000
 ```
 
-On Windows PowerShell:
+Save the generated key securely (e.g. copy it from `printenv COMMERCEFLOW_ADMIN_KEY` to a password manager; never commit it). On PowerShell, set environment variables using `$env:COMMERCEFLOW_ADMIN_KEY = (python -c "import secrets; print(secrets.token_urlsafe(32))")` and `$env:COMMERCEFLOW_PUBLIC_URL = "http://localhost:8000"`.
 
-```powershell
-$env:COMMERCEFLOW_ADMIN_TOKEN = python -c "import secrets; print(secrets.token_urlsafe(32))"
-Write-Host $env:COMMERCEFLOW_ADMIN_TOKEN
-$env:PYTHONPATH = "backend"
-python -m commerceflow.server
+Open http://localhost:8000. The admin feature is disabled if the key is absent or shorter than 24 characters. The local database is created automatically at `data/commerceflow.db`.
+
+### Try the complete workflow
+
+1. Open **Workspace** and authenticate using the environment's admin key.
+2. Register an invented SKU such as `DEMO-001` and an invented product name.
+3. Select the product, enter a batch and generate codes.
+4. Export the CSV and download the SVG QR labels. Save these securely before locking or reloading the workspace; the full codes cannot be recovered from the database.
+5. Open **Verify product** and paste a generated code. Submit twice to see first and repeat check outcomes.
+6. Revoke the code in the admin registry, then verify again to see the revoked result.
+
+For QR scanning on a phone, deploy to a trusted, phone-accessible HTTPS origin, configure `COMMERCEFLOW_PUBLIC_URL` **before issuing labels**, and regenerate labels if the origin changes. A QR containing localhost will not reach your workstation from a phone. QR labels open the page with the code prefilled; visitors explicitly submit to record a check.
+
+## Docker
+
+```bash
+cp .env.example .env
+# Edit .env with a freshly generated admin key (see command in .env.example).
+docker compose up --build -d
+docker compose logs -f
 ```
 
-1. Open http://127.0.0.1:8000.
-2. Choose **Merchant console** and enter the token from your terminal.
-3. Enter a sample product name and a public-safe batch reference, then generate codes.
-4. Download the CSV immediately. The plaintext codes cannot be restored from the database.
-5. Select **Verify product**, paste a generated code and verify it twice.
-6. Refresh the merchant console to see the updated counts.
+Compose binds the application to localhost:8000, runs as a non-root user and persists SQLite in a named volume. Stop with `docker compose down`; do not use `down -v` unless you intend to destroy data. Back up the database with SQLite's backup API or after stopping the service; do not copy an active WAL-mode database file alone.
 
-The local database is created automatically at `data/commerceflow.sqlite3`. Back it up and keep generated CSVs private. No real products are preloaded. Stop the server with Ctrl+C.
-
-**Interpretation:** a code match means it was issued by this installation. It does not prove the physical product is genuine. A repeat check may be legitimate or may indicate copying. Lost codes or a lost issue response cannot be recovered from the database.
-
-## Run with Docker (optional)
-
-```sh
-export COMMERCEFLOW_ADMIN_TOKEN="$(python3 -c 'import secrets; print(secrets.token_urlsafe(32))')"
-docker compose up --build
-```
-
-Open http://127.0.0.1:8000 and use the same token. The compose configuration binds to localhost and persists the SQLite file in a Docker volume. Docker is optional and its build requires access to the Python base image.
-
-## Tests
-
-```sh
-PYTHONPATH=backend python3 -m unittest discover -s tests -v
-```
-
-On PowerShell, set `$env:PYTHONPATH = "backend"` before running the equivalent Python command. The GitHub Actions workflow runs the suite on Python 3.11 and 3.12.
-
-### Optional browser smoke test
-
-Install the optional Playwright test dependency and browser (not needed to run CommerceFlow):
-
-```sh
-python3 -m pip install playwright
-python3 -m playwright install chromium
-PYTHONPATH=backend python3 tests/browser_smoke.py
-```
-
-If using a separately installed Chromium binary, set `CHROMIUM_PATH` to its executable path.
-
-## Configuration
-
-| Variable | Default | Purpose |
-|---|---|---|
-| COMMERCEFLOW_ADMIN_TOKEN | No default; required | Random ASCII token, >=32 characters, no spaces |
-| COMMERCEFLOW_HOST | 127.0.0.1 | Bind address |
-| COMMERCEFLOW_PORT | 8000 | HTTP port |
-| COMMERCEFLOW_DB | data/commerceflow.sqlite3 | Database location |
-
-The server does not automatically load `.env` files. Set variables in your shell or use Docker Compose.
+Use an HTTPS reverse proxy for external access, add edge rate limits and monitoring, and follow [deployment guidance](docs/DEPLOYMENT.md) before any real public rollout.
 
 ## API
 
-| Method | Endpoint | Authorization |
+Base path: `/api/v1`. Browse interactive docs at http://localhost:8000/docs and the specification at /openapi.json. Admin operations require an `X-Admin-Key` header. Public verification does not require a key.
+
+| Method | Endpoint | Access |
 |---|---|---|
-| GET | /api/v1/health | Public |
-| POST | /api/v1/verify | Public |
-| POST | /api/v1/admin/batches | Bearer token |
-| GET | /api/v1/admin/summary | Bearer token |
+| GET | /health | Public |
+| POST | /verify | Public |
+| GET, POST | /products | Admin |
+| GET, POST | /codes | Admin |
+| POST | /qr | Admin |
+| POST | /codes/{id}/revoke | Admin |
+| GET | /stats | Admin |
 
-See [API examples](docs/API.md), [architecture](docs/ARCHITECTURE.md), [roadmap](ROADMAP.md), [security](SECURITY.md) and [contribution guidelines](CONTRIBUTING.md).
+See [API examples](docs/API.md) and [architecture](docs/ARCHITECTURE.md).
 
-## Publish to GitHub
+## Tests
 
-Create an empty public repository named `commerceflow` in your own GitHub account (do not pre-initialize it with a README), extract this archive, then run from the project directory:
-
-```sh
-git init -b main
-git add .
-git commit -m "Initial CommerceFlow OSS verification MVP"
-git remote add origin https://github.com/YOUR-ACCOUNT/commerceflow.git
-git push -u origin main
+```bash
+python -m pip install -e ".[test]"
+python -m unittest discover -s tests -v
+node --check commerceflow/static/app.js
 ```
 
-Replace YOUR-ACCOUNT with your actual username or organization. If Git requests authentication, follow its secure browser or credential-manager flow. Never commit secrets, generated code CSVs, private inventory or database files.
+The unit/integration tests use temporary SQLite files and synthetic data only; no network credentials or external marketplace access is needed.
 
-Suggested repository topics: `ecommerce`, `product-verification`, `python`, `sqlite`, `open-source`, `automation`.
+## Project status
 
-## Project reach
+- [Roadmap](ROADMAP.md)
+- [Contribution guidelines](CONTRIBUTING.md)
+- [Security policy and limitations](SECURITY.md)
+- [MIT license](LICENSE)
+- [Changelog](CHANGELOG.md)
 
-CommerceFlow is an early-stage project. No download figures, GitHub stars, external users, production installations or customer adoption are claimed. The gap it aims to fill is affordable, extensible commerce tooling for small businesses.
+No production adoption, download volume, external contributor count or criticality score is asserted. This project is an early-stage public source release and has not been published to a package registry.
 
-## License
+## Publish your own repository
 
-MIT. See [LICENSE](LICENSE).
+Create an empty public repository on GitHub (without adding a README or license). Review the files and run the tests, then use:
+
+```bash
+git init -b main
+git add .
+git commit -m "Initial CommerceFlow OSS MVP"
+git remote add origin https://github.com/YOUR-USERNAME/commerceflow-oss.git
+git push -u origin main
+git tag v0.1.0
+git push origin v0.1.0
+```
+
+Replace YOUR-USERNAME with your actual account or organization. Review Actions results, consider branch protection, and optionally create a release from the tag. Do not commit keys, generated labels, database files or customer data.

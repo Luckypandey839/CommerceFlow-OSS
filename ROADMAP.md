@@ -1,32 +1,32 @@
 # Roadmap
 
-This is a proposed roadmap, not a promise of release dates.
+Priorities are proposals, not release promises.
 
-## v0.1 — Implemented
-- [x] Customer product-code verification
-- [x] Merchant batch generation and CSV export
-- [x] Hash-only code persistence and repeat-check tracking
-- [x] Summary dashboard and JSON API
-- [x] SQLite database and automated tests
-- [x] Marketplace adapter contract and repository documentation
+## v0.1.0 — Implemented MVP
+- [x] Public code verification and admin UI
+- [x] SKU and batch-based code issuance
+- [x] QR SVG rendering, CSV export and code revocation
+- [x] SQLite persistence and repeat-check events
+- [x] API documentation and automated tests
+- [x] Container definitions and GitHub Actions configuration (execution pending)
 
-## v0.2 — Verification hardening (planned)
-- [ ] Code activation, revocation and lifecycle history
-- [ ] Role-based accounts, token rotation and audit logging
-- [ ] QR code and label print exports
-- [ ] Idempotent batch creation and secure export recovery design
-- [ ] Rate limiting, abuse monitoring and production deployment guidance
+## v0.2 — Proposed: deployment hardening
+- [ ] Explicit schema migrations and backup/restore tooling
+- [ ] Per-user authentication, granular roles and audit identities
+- [ ] Rate limiting, request limits and operational alerting
+- [ ] Event retention and privacy controls
+- [ ] Browser end-to-end tests and physical QR scan validation
 
-## v0.3 — Commerce operations (planned)
-- [ ] Authorized marketplace connector pilots: Shopify, Amazon and Flipkart
-- [ ] SKU mapping and inventory imports
-- [ ] Catalogue validation and bulk export
-- [ ] Orders and returns analytics
-- [ ] PostgreSQL and versioned database migrations
+## v0.3 — Proposed: integration foundation
+- [ ] Standard catalog/order adapter interfaces
+- [ ] Persistent jobs, retries and idempotency
+- [ ] Optional Shopify, Amazon and Flipkart adapters through authorized APIs
+- [ ] Inventory reconciliation and import/export
 
-## v0.4 — Analytics and automation (planned)
-- [ ] Read-only advertising reports: spend, sales, ACOS and ROAS
-- [ ] Rules and approval workflows for suggested changes
-- [ ] Background sync jobs, retries and operational monitoring
+## Future exploration
+- [ ] PostgreSQL support, multi-tenancy and horizontal scaling
+- [ ] Profitability reporting and accounting export
+- [ ] Advertising analytics and configurable workflow automation
+- [ ] Public SDK, registry distribution and community maintenance processes
 
-No platform API access or live integration is assumed. Any future write action should require explicit authorization.
+No timeline, provider access, community adoption or quantitative impact is guaranteed.

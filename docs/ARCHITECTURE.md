@@ -1,35 +1,35 @@
 # Architecture
 
-```text
-Browser (customer + merchant console)
-            |
-            | same-origin HTTP / JSON
-            v
-backend/commerceflow/server.py
-            |
-            v
-modules/verification.py  --->  SQLite (batches + code digests)
-modules/marketplace.py   --->  future external adapters (contract only)
+## Current system
+
+```mermaid
+flowchart TD
+    UI[Browser UI] --> API[FastAPI /api/v1]
+    API --> Auth[Admin-key guard]
+    API --> Store[Verification store]
+    Auth --> Store
+    Auth --> QR[ReportLab SVG renderer]
+    Store --> DB[(SQLite WAL)]
 ```
 
-The frontend is static HTML, CSS and JavaScript. Python's standard library handles HTTP routing; all SQL uses parameters. SQLite transactions commit each batch atomically and serialize the read/update sequence during a verification. No personal customer information is collected by the application.
+| Component | Responsibility |
+|---|---|
+| commerceflow/main.py | Request validation, API routes, authorization and static UI delivery |
+| commerceflow/db.py | Database schema, persistence and transactional domain operations |
+| commerceflow/qr.py | QR label rendering |
+| commerceflow/static/ | Dependency-free browser interface |
+| tests/ | Temporary database and API test suite |
 
-## Extending the project
+The product table owns many issued codes. A code owns many verification events. Codes are generated using 128 bits of cryptographic randomness, stored using SHA-256 digests and displayed in the registry by six-character suffix only. SQLite foreign keys preserve references. A write transaction serializes verification read/update/event-write operations. Timestamps are UTC. There is no customer identifier, IP address or device fingerprint persisted in the database.
 
-1. Create a domain module under `backend/commerceflow/modules`.
-2. Define inputs, domain models and service methods separately from HTTP handlers.
-3. For marketplace work, implement the `MarketplaceAdapter` protocol using approved platform APIs. The protocol provides normalized inventory and order models only; no network calls or connectors are shipped.
-4. Add migrations, persistence and explicit authorization before exposing additional routes under `/api/v1`.
-5. Add isolated unit tests and HTTP integration tests. Use synthetic fixtures instead of merchant data.
-6. Add a UI view only after the backend flow works.
+## Extension design
 
-## Database design
+New commerce capability should live in its own domain module with explicit service interfaces and tests. Keep external HTTP calls outside verification transactions. Preserve the versioned API; when schema evolution begins, introduce explicit migrations before changing existing tables.
 
-- `batches`: ID, public product display name, public batch reference, creation timestamp.
-- `codes`: SHA-256 digest (primary key), batch ID, check count, first and last check timestamps.
+Proposed extension points (design intent only):
+- Marketplace adapters: map provider-specific product, inventory and order data into domain records.
+- Job execution: persistent queue, retries, idempotency and structured execution history.
+- Events: durable outbox for integrations and notifications.
+- Reporting: aggregate SKU-level and order-level operational metrics.
 
-This release initializes its schema using CREATE TABLE IF NOT EXISTS. Introduce versioned migrations before evolving the schema on existing installations.
-
-## Scope
-
-Single-instance, local MVP. SQLite is appropriate for evaluation and modest local workflows; multiple replicas, production concurrency, robust observability, scheduled synchronization and PostgreSQL are future work.
+No marketplace adapter, queue, outbox, scheduled job, inventory sync or payment integration is implemented in this release.

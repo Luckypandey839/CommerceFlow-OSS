@@ -1,23 +1,16 @@
-# Security and deployment
+# Security policy
 
-CommerceFlow 0.1 is a local evaluation MVP. It is **not audited or ready for public production deployment**.
+Use a private vulnerability reporting channel on the actual GitHub repository once it is created. Do not publish live tokens or exploit details in a public issue. The maintainer should enable private vulnerability reporting at publication.
 
-## Existing safeguards
-- Random 128-bit verification codes; only digests persisted.
-- Admin bearer token is required, has no bundled default and is compared in constant time.
-- Parameterized SQL, bounded JSON request bodies and batch sizes.
-- No token in browser persistent storage; no application request logging.
-- Same-origin static UI, security headers, no-store responses.
+## Threat model and known limitations
 
-## Before exposing to the internet
-- Replace the development HTTP server with a production deployment architecture; enforce HTTPS.
-- Add rate limits, request concurrency limits, abuse protection and monitoring at a trusted gateway.
-- Use a proper identity provider, role-based access, audit records and token rotation.
-- Protect database volumes and CSV files with access controls, retention policies and backups.
-- Treat listed product and batch metadata as public; never place customer or confidential details in them.
-- Add code activation/revocation, replay/idempotency controls and a recovery design for interrupted batch exports.
-- Add privacy/legal review, security testing and a vulnerability-response process.
+- High-entropy codes reduce guessing risk, but any printed code can be copied.
+- A code hash is stored rather than its plaintext. The issuance response, CSV and QR contain full codes and must be kept secure.
+- Revocation is irreversible through the API. Repeat checks are not proof of counterfeiting.
+- Admin access uses one shared key. There is no per-user access control, MFA or login throttling.
+- Public verification is not rate-limited in the application; deploy edge controls before public use.
+- Verification event rows accumulate until an operator archives or deletes them using an appropriate maintenance process.
+- No independent security audit has been completed.
+- HTTPS, monitoring, backup and incident response remain operator responsibilities.
 
-Anyone with a product code can check it repeatedly. A database match is not definitive proof of authenticity; copied codes can still match. Counts are aggregate successful requests, not unique customers.
-
-After publishing the repository, report security issues using GitHub's private vulnerability reporting if enabled, or privately contact the repository maintainer. Avoid posting exploitable details or secrets publicly.
+See [deployment guidance](docs/DEPLOYMENT.md).

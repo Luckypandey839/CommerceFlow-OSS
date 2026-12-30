@@ -1,0 +1,33 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>CommerceFlow OSS | Product verification</title>
+<link rel="stylesheet" href="/static/style.css">
+<script defer src="/static/app.js"></script>
+</head>
+<body>
+<header class="top"><a class="brand" href="/"><span class="mark">CF</span><span>CommerceFlow <small>OSS</small></span></a><nav><button id="verify-tab" class="nav active" type="button">Verify product</button><button id="admin-tab" class="nav" type="button">Workspace</button><a href="/docs">API docs ↗</a></nav></header>
+<main>
+<section id="verify-view" class="verify-layout">
+<div class="intro"><p class="eyebrow">PRODUCT VERIFICATION</p><h1>Confidence starts<br>with a code.</h1><p class="lead">Check a registered product code before using your purchase.</p><div class="steps"><div><b>01</b><span>Find the verification code on your product.</span></div><div><b>02</b><span>Enter the code or scan its QR label.</span></div><div><b>03</b><span>Review the registration and scan status.</span></div></div></div>
+<div class="panel verification"><h2>Verify your product</h2><p>Enter the 32-character code from the packaging.</p><form id="verify-form"><label for="code">Verification code</label><input id="code" name="code" maxlength="64" placeholder="Enter verification code" required autocomplete="off" spellcheck="false"><button class="primary" type="submit">Check product <span>→</span></button></form><div id="verify-result" role="status" aria-live="polite"></div><p class="note">A registered code is not proof of physical authenticity. Codes can be copied; a repeat scan is a signal, not a counterfeit verdict.</p></div>
+</section>
+<section id="admin-view" hidden>
+<div class="workspace-heading"><div><p class="eyebrow">ADMINISTRATOR WORKSPACE</p><h1>Product operations</h1><p>Manage registered products, issue QR labels and track verification activity.</p></div><button id="logout" type="button" class="secondary" hidden>Lock workspace</button></div>
+<div id="auth-panel" class="panel"><h2>Unlock workspace</h2><form id="auth-form"><label for="key">Administrator key</label><input id="key" type="password" required autocomplete="off" placeholder="Configured server key"><button type="submit" class="primary">Connect</button></form><p id="auth-msg" role="status"></p></div>
+<div id="dashboard" hidden>
+<div class="metrics" id="metrics"></div>
+<div class="two-col">
+<div class="panel"><h2>Register product</h2><form id="product-form"><label for="sku">SKU</label><input id="sku" required maxlength="60" placeholder="DEMO-001"><label for="name">Product name</label><input id="name" required maxlength="120" placeholder="Example product"><button type="submit" class="primary">Register product</button></form></div>
+<div class="panel"><h2>Issue verification codes</h2><form id="issue-form"><label for="product">Product</label><select id="product" required></select><label for="batch">Batch</label><input id="batch" required maxlength="80" placeholder="DEMO-B01"><label for="quantity">Quantity (1–100)</label><input id="quantity" type="number" min="1" max="100" value="1" required><button type="submit" class="primary">Generate codes</button></form></div>
+</div>
+<p id="admin-msg" role="status" aria-live="polite"></p>
+<section class="panel" id="issued-panel" hidden><div class="section-head"><div><h2>Newly issued codes</h2><p>Download your labels and save the codes now. Full codes cannot be recovered from the database.</p></div><button id="download-csv" class="secondary">Export CSV</button></div><div id="issued"></div></section>
+<section class="panel registry"><div class="section-head"><div><h2>Code registry</h2><p>Review scan activity or revoke a code.</p></div><button class="secondary" id="refresh">Refresh</button></div><div class="table-wrap"><table><thead><tr><th>ID</th><th>SKU</th><th>Code suffix</th><th>Batch</th><th>Scans</th><th>Status</th><th>Action</th></tr></thead><tbody id="registry"></tbody></table></div><div class="pagination"><button class="secondary" id="prev">Previous</button><span id="page-label"></span><button class="secondary" id="next">Next</button></div></section>
+</div>
+</section>
+</main>
+<footer><span>CommerceFlow OSS · v0.1.0</span><span>Open-source commerce foundation · MIT</span></footer>
+</body></html>

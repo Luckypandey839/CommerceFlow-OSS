@@ -4,8 +4,10 @@ services:
     ports:
       - "127.0.0.1:8000:8000"
     environment:
-      COMMERCEFLOW_ADMIN_TOKEN: "${COMMERCEFLOW_ADMIN_TOKEN:?Set a random admin token first}"
+      COMMERCEFLOW_ADMIN_KEY: ${COMMERCEFLOW_ADMIN_KEY:?Set a strong admin key in .env}
+      COMMERCEFLOW_PUBLIC_URL: ${COMMERCEFLOW_PUBLIC_URL:-http://localhost:8000}
     volumes:
-      - commerceflow-data:/app/data
+      - commerceflow_data:/data
+    restart: unless-stopped
 volumes:
-  commerceflow-data:
+  commerceflow_data:

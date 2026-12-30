@@ -1,13 +1,13 @@
-# Contributing
+# Contributing to CommerceFlow
 
-Thank you for helping make commerce tools accessible to small businesses.
+Welcome! Contributions from developers, manufacturers and sellers are encouraged.
 
-1. Open an issue describing the problem, proposed behavior and reproducible steps.
-2. Fork the repository and work on a focused branch.
-3. Keep changes small, use descriptive names and prefer the existing domain/service boundaries.
-4. Add or update tests and documentation. Run `PYTHONPATH=backend python3 -m unittest discover -s tests -v`.
-5. Submit a pull request stating what changed, why, how you tested it and any limitations.
+1. Open an issue describing the use case, expected behavior and reproducible steps with invented data.
+2. Fork the repository and create a focused branch.
+3. Install the test extra with `python -m pip install -e ".[test]"`.
+4. Keep changes small and cover new or modified behavior with tests.
+5. Run `python -m unittest discover -s tests -v` and `node --check commerceflow/static/app.js`.
+6. Update documentation and disclose breaking changes or security implications.
+7. Submit a pull request describing what changed, why, and how it was tested.
 
-Use synthetic product data only. Do not include merchant credentials, real verification codes, customer records, exports or sensitive API responses. Do not implement unauthorized scraping or platform modifications. Keep external dependencies minimal and document their licenses.
-
-By submitting a contribution, you agree to license it under the project's MIT license. Be respectful, constructive and inclusive in reviews.
+Never disclose real product verification codes, credentials, customer records, private sales reports, or third-party data. Submit only contributions you have the right to license under MIT. Be respectful and constructive; harassment, personal attacks and discriminatory language are not acceptable.
